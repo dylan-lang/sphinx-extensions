@@ -260,8 +260,11 @@ class DylanDescDirective (ObjectDescription):
         indexentry = str(shortname)
         if shortname != specname:
             indexentry += "; {0}".format(specname)
+        indexchar = None
+        if not shortname[0].isalpha():
+            indexchar = next((c.upper() for c in shortname if c.isalpha()), None)
         self.indexnode['entries'].append(('single', indexentry,
-                                          fullid, '', None))
+                                          fullid, '', indexchar))
 
     def warn_and_raise_error (self, error):
         src, srcline = self.state.state_machine.get_source_and_line()
