@@ -844,24 +844,25 @@ class DylanDomain (Domain):
             else:
                 module = None
 
-            # Use current library and module
-            if colons == 2:
+            # A library ID is just its name, a module ID is library:module,
+            # and a binding ID is library:module:name.
+            qualifiers = {'lib': 0, 'mod': 1}.get(typ, 2)
+            if colons == qualifiers:
                 fulltarget = target
-            elif library is not None:
+            elif colons < qualifiers and library is not None:
                 library_id = name_to_id(library)
-                if colons == 1:
+                if colons == qualifiers - 1:
                     fulltarget = "{0}:{1}".format(library_id, target)
                 elif module is not None:
-                    module_id = name_to_id(module)
-                    if colons == 0:
-                        fulltarget = "{0}:{1}:{2}".format(library_id, module_id, target)
+                    fulltarget = "{0}:{1}:{2}".format(library_id, name_to_id(module), target)
 
             # Fetch link info based on current library and module and passed target
             nodeargs = self.data['objects'].get(fulltarget, None)
 
-            # Can't find it that way; check the unique shortname list
+            # Only consider short names in the requested namespace.
             if nodeargs is None and colons == 0:
-                targlist = self.data['fullids'].get(target, [])
+                targlist = [fullid for fullid in self.data['fullids'].get(target, [])
+                            if fullid.count(':') == qualifiers]
                 if len(targlist) == 1:
                     fulltarget = targlist[0]
                     nodeargs = self.data['objects'].get(fulltarget, None)
